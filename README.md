@@ -28,7 +28,7 @@ This repository comprises two tightly integrated parts:
    - Benchmarking **5 molecular representations** (`ECFP`, `MAP4`, `PubChem`, `MACCS`, `mol2vec`)
    - Hyperparameter-tuning and stacking **Random Forest + XGBoost + SVR** with a `LinearRegression` meta-learner (**`Test R² = 0.780`**, **`Test MSE = 0.268`**)
    - Evaluating **114 RL-generated (`FREED++`)** candidates against drug-likeness, synthetic accessibility, Brenk toxicophore filters, and ChEMBL structural novelty (**`96.5%` novel**)
-   - Providing an interactive SMILES $\rightarrow$ $\text{IC}_{50}$ prediction tool (`IC50_predictor.ipynb`)
+   - Providing an interactive SMILES → IC<sub>50</sub> prediction tool (`IC50_predictor.ipynb`)
 2. **Original Creative Extension — Mechanistic SAR & SHAP Interpretability (`Syk_Interpretability.ipynb`):**
    - Opening the black-box QSAR predictor with **exact `shap.TreeExplainer` values** and **RDKit substructure mapping**
    - Identifying activating vs. inhibiting pharmacophoric ECFP bits (`bit_504`, `bit_464`, `bit_490`, `bit_926`, `bit_1250`)
@@ -91,7 +91,7 @@ Syk-QSAR-RL-Interpretability/
 
 ## 1. Data Curation & Molecular Representations
 
-- **Curation (`Data_processing.ipynb`):** Raw ChEMBL Syk bioactivity records were standardized to nanomolar $\text{IC}_{50}$, converted to $\text{pIC}_{50} = -\log_{10}(\text{IC}_{50} \times 10^{-9})$, deduplicated, and filtered using the $[Q_1 - 1.5\cdot\text{IQR},\ Q_3 + 1.5\cdot\text{IQR}]$ rule, yielding **`3,176` curated molecules** spanning $\text{pIC}_{50} \in [4.21,\ 10.52]$.
+- **Curation (`Data_processing.ipynb`):** Raw ChEMBL Syk bioactivity records were standardized to nanomolar IC<sub>50</sub>, converted to `pIC50 = -log10(IC50 × 10⁻⁹)`, deduplicated, and filtered using the `[Q₁ − 1.5 × IQR, Q₃ + 1.5 × IQR]` rule, yielding **`3,176` curated molecules** spanning `pIC50 ∈ [4.21, 10.52]`.
 
 <p align="center">
   <img src="outputs/figures/Figure_A1.jpg" alt="pIC50 distribution across curated Syk dataset" width="62%"/>
@@ -99,9 +99,9 @@ Syk-QSAR-RL-Interpretability/
 
 - **Molecular Representation Benchmark (`Molecules_representation.ipynb`):** Five structural representations were evaluated under 5-fold cross-validation (`SVR`). **2048-bit ECFP (radius = 2)** achieved the strongest predictive signal and was selected for downstream QSAR modeling:
 
-| Representation | Dimensionality | CV $R^2$ ↑ | CV MSE ↓ | Notes |
+| Representation | Dimensionality | CV R² ↑ | CV MSE ↓ | Notes |
 | :--- | :---: | :---: | :---: | :--- |
-| **ECFP (Morgan, $r=2$)** | `2048-bit` | **`0.72 ± 0.01`** | **`0.34 ± 0.01`** | **Selected for QSAR** (matches original paper) |
+| **ECFP (Morgan, r = 2)** | `2048-bit` | **`0.72 ± 0.01`** | **`0.34 ± 0.01`** | **Selected for QSAR** (matches original paper) |
 | **MAP4** | `2048-dim` | `0.69 ± 0.01` | `0.38 ± 0.02` | Strong second-best circular fingerprint |
 | **PubChem Fingerprints** | `881-bit` | `0.62 ± 0.02` | `0.47 ± 0.03` | Encountered occasional featurization errors |
 | **MACCS Keys** | `166-bit` | `0.60 ± 0.01` | `0.49 ± 0.02` | Insufficient bit capacity for fine SAR |
@@ -113,7 +113,7 @@ Syk-QSAR-RL-Interpretability/
 
 Using an 80/20 split (`2,540` train / `636` test molecules) over the `3,176 × 2,048` ECFP matrix, four regression families were benchmarked before and after **Optuna** hyperparameter optimization, followed by a 5-fold **Stacking Regressor** (`RandomForest + SVR + XGBoost` with a `LinearRegression` meta-estimator):
 
-| Model | CV $R^2$ | CV MSE | Train $R^2$ | Test $R^2$ ↑ | Test MSE ↓ |
+| Model | CV R² | CV MSE | Train R² | Test R² ↑ | Test MSE ↓ |
 | :--- | :---: | :---: | :---: | :---: | :---: |
 | `HGBM` (baseline) | `0.70 ± 0.03` | `0.37 ± 0.04` | `0.8755` | `0.7055` | `0.3789` |
 | `RandomForest` (baseline) | `0.69 ± 0.03` | `0.38 ± 0.04` | `0.9554` | `0.7287` | `0.3490` |
@@ -133,16 +133,16 @@ Using an 80/20 split (`2,540` train / `636` test molecules) over the `3,176 × 2
 
 ## 3. RL Molecular Generation (`FREED++`) & Drug-Likeness Analysis
 
-To explore chemical space beyond fixed screening libraries ($\sim 10^{60}$ drug-like compounds), the pipeline couples the QSAR predictor as a reward signal inside **FREED++** (*Fragment-based REinforced Drug Design++*, Yang et al., NeurIPS 2021) alongside **QED**, **SAscore**, **Lipinski's Rule of 5**, and **Brenk toxicophore filters**.
+To explore chemical space beyond fixed screening libraries (~10<sup>60</sup> drug-like compounds), the pipeline couples the QSAR predictor as a reward signal inside **FREED++** (*Fragment-based REinforced Drug Design++*, Yang et al., NeurIPS 2021) alongside **QED**, **SAscore**, **Lipinski's Rule of 5**, and **Brenk toxicophore filters**.
 
 Analyzing the `114` curated promising candidates (`promising_inhibitors.csv`) against filtered active ChEMBL Syk ligands (`pIC50 > 7.4`) in `Property_analysis.ipynb`:
 
 | Metric | Value | Interpretation |
 | :--- | :---: | :--- |
-| **Promising Filtered Candidates** | **`114`** | Satisfy high predicted $\text{pIC}_{50}$, $\text{QED} > 0.67$, $\text{SAscore} < 6$, $\ge 3/4$ Lipinski, `0` toxicophores |
+| **Promising Filtered Candidates** | **`114`** | Satisfy high predicted pIC<sub>50</sub>, QED > 0.67, SAscore < 6, ≥ 3/4 Lipinski, `0` toxicophores |
 | **ChEMBL Pairwise Comparisons** | **`15,507`** | Tanimoto similarity checks (`ECFP`, 2048-bit) |
-| **High Similarity ($\text{Tanimoto} \ge 0.8$)** | `4` (`3.5%`) | Minor overlap with known ChEMBL actives |
-| **Structurally Novel ($\text{Tanimoto} < 0.8$)** | **`110` (`96.5%`)** | Confirms genuine *de novo* chemical space exploration |
+| **High Similarity (Tanimoto ≥ 0.8)** | `4` (`3.5%`) | Minor overlap with known ChEMBL actives |
+| **Structurally Novel (Tanimoto < 0.8)** | **`110` (`96.5%`)** | Confirms genuine *de novo* chemical space exploration |
 
 <p align="center">
   <img src="outputs/figures/Figure_5.jpg" alt="Physicochemical property KDEs comparing generated molecules vs ChEMBL" width="49%"/>
@@ -184,8 +184,8 @@ While the original Zavadskaya et al. (2025) paper reported predictive accuracy w
 - **Strongest Activity Cliff Found (`Tanimoto = 0.592`, `pIC50 gap = 3.641`):**
   - **Molecule A (Active, `pIC50 = 8.658`):** Shares the `trifluoromethyl-pyrimidine + methylphenyl` core, but carries a **`phenyl sulfonamide carboxylic acid`** group capable of forming polar/H-bond interactions (consistent with `Lys458` / `Asp512` in the Syk binding pocket).
   - **Molecule B (Weak, `pIC50 = 5.017`):** Substitutes a bulky lipophilic **`dimethylamino-naphthalene`** group (linked to `bit_504`), introducing steric clash inside the binding pocket.
-  - Every one of the top-10 SHAP difference bits points in favor of **Molecule A** (led by `bit_807` with $\Delta\text{SHAP} \approx 0.197$).
-- **Single-Molecule Waterfall Explanation:** For the most potent test molecule (`NC(=O)c1ncc(N[C@@H]2CCCC[C@@H]2N)cc1Nc1cccc(C(F)(F)F)n1`, true $\text{pIC}_{50} = 9.3010$, predicted $= 10.0364$), SHAP traces the $+2.67$ $\text{pIC}_{50}$ boost above the $7.37$ baseline directly to its **cyclohexyl-diamine** and **fluoropyridine** motifs.
+  - Every one of the top-10 SHAP difference bits points in favor of **Molecule A** (led by `bit_807` with `ΔSHAP ≈ 0.197`).
+- **Single-Molecule Waterfall Explanation:** For the most potent test molecule (`NC(=O)c1ncc(N[C@@H]2CCCC[C@@H]2N)cc1Nc1cccc(C(F)(F)F)n1`, true `pIC50 = 9.3010`, predicted `10.0364`), SHAP traces the `+2.67` pIC<sub>50</sub> boost above the `7.37` baseline directly to its **cyclohexyl-diamine** and **fluoropyridine** motifs.
 
 <p align="center">
   <img src="outputs/figures/shap_activity_cliff.png" alt="Activity Cliff SHAP difference between Molecule A and Molecule B" width="50%"/>
@@ -214,8 +214,8 @@ Reproducing the published repository required resolving several upstream reprodu
 - **Technical Reports (`docs/`):**
   - [`Syk_Reproduction_Report.pdf`](docs/Syk_Reproduction_Report.pdf) — Full 11-page walkthrough of data curation, representation comparison, Stacking QSAR, `FREED++` analysis, and reproducibility audit.
   - [`SHAP_Interpretability_Report.pdf`](docs/SHAP_Interpretability_Report.pdf) — 8-page creative research report covering SHAP `TreeExplainer`, RDKit substructure visualizations, Activity Cliff mechanism, and waterfall analysis.
-- **Interactive $\text{IC}_{50}$ Predictor (`notebooks/IC50_predictor.ipynb`):**
-  - Loads the trained Stacking Regressor (`Models/stacking_regressor.joblib`) and exposes an `ipywidgets` UI to predict Syk $\text{IC}_{50}$ (nM) from any input SMILES string (validated against reference clinical Syk inhibitors **Fostamatinib** and **Entospletinib**).
+- **Interactive IC<sub>50</sub> Predictor (`notebooks/IC50_predictor.ipynb`):**
+  - Loads the trained Stacking Regressor (`Models/stacking_regressor.joblib`) and exposes an `ipywidgets` UI to predict Syk IC<sub>50</sub> (nM) from any input SMILES string (validated against reference clinical Syk inhibitors **Fostamatinib** and **Entospletinib**).
 
 ---
 
@@ -233,7 +233,7 @@ pip install -r requirements.txt
 3. **`notebooks/Predictive_model.ipynb`** — Trains baseline/tuned models and saves `stacking_regressor.joblib`.
 4. **`notebooks/Property_analysis.ipynb`** — Evaluates drug-likeness (`QED`, `SAscore`, Lipinski, Brenk) and ChEMBL Tanimoto novelty.
 5. **`notebooks/Syk_Interpretability.ipynb`** — Runs exact SHAP attributions, RDKit substructure highlighting, and Activity Cliff discovery.
-6. **`notebooks/IC50_predictor.ipynb`** — Interactive SMILES $\rightarrow$ $\text{IC}_{50}$ inference widget.
+6. **`notebooks/IC50_predictor.ipynb`** — Interactive SMILES → IC<sub>50</sub> inference widget.
 
 *(Note: When running notebooks directly from `notebooks/`, point data/model paths to `../data/` or run from the repository root with matching `Data/` / `Models/` directories.)*
 
