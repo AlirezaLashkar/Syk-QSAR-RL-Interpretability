@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+title: "Syk Kinase Inhibitor QSAR, Generative RL Novelty & SHAP/RDKit Activity-Cliff Interpretability"
+message: "If you use this code or analysis, please cite it using the metadata below."
+type: software
+authors:
+  - given-names: Alireza
+    family-names: Lashkarbolooki
+    email: alireza.lashkarbolooki.99@sharif.edu
+    affiliation: "Sharif University of Technology"
+repository-code: "https://github.com/AlirezaLashkar/Syk-QSAR-RL-Interpretability"
+url: "https://alirezalashkar.github.io/"
+license: MIT
+keywords:
+  - qsar
+  - computational-drug-design
+  - bioinformatics
+  - syk-inhibitor
+  - shap
+  - rdkit
+  - reinforcement-learning
+year: 2026
